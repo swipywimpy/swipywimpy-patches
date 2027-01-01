@@ -34,9 +34,11 @@ Designed and tested only on phone; tablet has many bugs. Comming Soon.
 ## Patches list
 
 <!-- PATCHES_START -->
+> **[v0.6.6](https://github.com/swipywimpy/swipywimpy-patches/releases/tag/v0.6.6)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**2 patches** across **1 app**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
-The list appears here with the first release.
-
+| # | App | Patches | Version | Package |
+|---|---|---|---|---|
+| 1 | [**Apple Music**](PATCHES.md#apple-music-comappleandroidmusic) | 2 | `7.1.0` | [`com.apple.android.music`](https://play.google.com/store/apps/details?id=com.apple.android.music) |
 <!-- PATCHES_END -->
 
 ## Building
