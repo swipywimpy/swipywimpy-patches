@@ -37,6 +37,12 @@ Parts of the redesign can be turned off in the options of the patch. Those combi
 
 Designed and tested only on phone; tablet has many bugs. Comming Soon.
 
+## Found a bug?
+
+Please [report it](https://github.com/swipywimpy/swipywimpy-patches/issues/new/choose). I can only test on a few devices, so every report really helps me make this better.
+
+Tell me the name of your phone (for example Galaxy S25), what happened and how to make it happen again. A screenshot or video helps a lot.
+
 ## Patches list
 
 <!-- PATCHES_START -->

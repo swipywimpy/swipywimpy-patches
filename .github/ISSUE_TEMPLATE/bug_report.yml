@@ -1,16 +1,26 @@
 name: 🐞 Bug report
 description: Report a bug or an issue.
 title: "bug: "
-labels: ["Bug report"]
+labels: ["bug"]
 body:
   - type: markdown
     attributes:
       value: |
-        # Patches template bug report
+        # Bug report
+
+        Thank you for reporting a bug, it really helps!
 
         Before creating a new bug report, please keep the following in mind:
 
         - **Do not submit a duplicate bug report**: Search for existing bug reports [here](https://github.com/swipywimpy/swipywimpy-patches/issues?q=is%3Aissue).
+  - type: input
+    id: phone
+    attributes:
+      label: Phone name
+      description: The name of your phone, and its Android version if you know it.
+      placeholder: Galaxy S25, Android 16
+    validations:
+      required: true
   - type: textarea
     attributes:
       label: Bug description
