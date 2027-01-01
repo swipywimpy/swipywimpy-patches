@@ -35,7 +35,7 @@ import java.util.List;
 @SuppressWarnings("unused")
 public final class AboutPage {
     private static final String NAME = "swipywimpy's patches", SITE = "https://morphe.software";
-    private static final String REPOSITORY = "swipywimpy/swipywimpy-patches", SOURCE = "https://github.com/" + REPOSITORY;
+    private static final String OWNER = "swipywimpy", REPOSITORY = OWNER + "/swipywimpy-patches", SOURCE = "https://github.com/" + REPOSITORY;
     /** Says which version was released last. It is empty before the first release. */
     private static final String LATEST = "https://raw.githubusercontent.com/" + REPOSITORY + "/main/patches-bundle.json";
 
@@ -110,10 +110,10 @@ public final class AboutPage {
 
         add(page, card(activity, 20, 5, "Version", version()), -1, -2, 20, 0, 0);
         add(page, updates(activity), -1, -2, 20, 2, 0);
-        LinearLayout source = row(activity, 5, 20, "GitHub", REPOSITORY);
-        source.getChildAt(1).setVisibility(View.VISIBLE);
-        source.setOnClickListener(v -> open(activity, SOURCE));
-        add(page, source, -1, -2, 20, 2, 0);
+
+        add(page, text(activity, "GitHub", 14, "semibold", "m3e_primary"), -1, -2, 36, 24, 8);
+        add(page, link(activity, 20, 5, "m3e_github", true, "Repository", REPOSITORY, SOURCE), -1, -2, 20, 0, 0);
+        add(page, link(activity, 5, 20, "m3e_swipywimpy", false, "Profile", "@" + OWNER, "https://github.com/" + OWNER), -1, -2, 20, 2, 0);
 
         add(page, text(activity, "Morphe", 14, "semibold", "m3e_primary"), -1, -2, 36, 24, 8);
         LinearLayout morphe = card(activity, 20, 20, null, "This app uses code from Morphe. To learn more, visit " + SITE);
@@ -199,7 +199,7 @@ public final class AboutPage {
 
     /** Only looks for a new version when it is tapped. Once there is one, the next tap opens it. */
     private static View updates(Activity activity) {
-        LinearLayout row = row(activity, 5, 5, "Check for updates", "Tap to check");
+        LinearLayout row = row(activity, 5, 20, "Check for updates", "Tap to check");
         TextView state = (TextView) ((ViewGroup) row.getChildAt(0)).getChildAt(1);
         state.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         View arrow = row.getChildAt(1);
@@ -254,6 +254,29 @@ public final class AboutPage {
             if (x != y) return x > y;
         }
         return false;
+    }
+
+    /** A row with a round picture that opens a page in the browser. */
+    private static View link(Activity activity, float top, float bottom, String picture, boolean tinted, String title, String about, String address) {
+        LinearLayout row = row(activity, top, bottom, title, about);
+        row.getChildAt(1).setVisibility(View.VISIBLE);
+        ImageView icon = new ImageView(activity);
+        int id = activity.getResources().getIdentifier(picture, "drawable", activity.getPackageName());
+        if (id != 0) icon.setImageResource(id);
+        if (tinted) icon.setImageTintList(ColorStateList.valueOf(color("m3e_on_surface")));
+        icon.setClipToOutline(!tinted);
+        icon.setOutlineProvider(new android.view.ViewOutlineProvider() {
+            @Override
+            public void getOutline(View view, android.graphics.Outline outline) {
+                outline.setOval(0, 0, view.getWidth(), view.getHeight());
+            }
+        });
+        LinearLayout.LayoutParams place = new LinearLayout.LayoutParams(dp(32), dp(32));
+        place.setMarginStart(dp(20));
+        row.addView(icon, 0, place);
+        row.getChildAt(1).setPaddingRelative(dp(16), dp(12), dp(20), dp(12));
+        row.setOnClickListener(v -> open(activity, address));
+        return row;
     }
 
     /** A card that can be tapped, with an arrow at its end that is hidden at first. */

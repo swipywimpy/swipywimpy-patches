@@ -4,6 +4,7 @@ import app.m3e.patches.shared.VERSION
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.Patch
 import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.patch.resourcePatch
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
@@ -12,9 +13,21 @@ import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 private const val ABOUT = "Lapp/m3e/extension/AboutPage;"
 private const val SETTINGS = "Lcom/apple/android/music/settings2/model/SettingsViewModel;"
 
+private object Pictures
+
+/** The pictures on the page about these patches. */
+private val picturesPatch = resourcePatch {
+    execute {
+        listOf("drawable" to "m3e_github.xml", "drawable-nodpi" to "m3e_swipywimpy.png").forEach { (folder, name) ->
+            val picture = Pictures::class.java.classLoader!!.getResourceAsStream("m3e/drawable/$name") ?: fail("picture $name")
+            get("res/$folder/$name", false).apply { parentFile.mkdirs() }.writeBytes(picture.use { it.readBytes() })
+        }
+    }
+}
+
 /** A row in the settings that opens a page about these patches. It is there no matter which parts are turned off. */
 internal val aboutPatch: Patch = bytecodePatch {
-    dependsOn(colorRolesPatch)
+    dependsOn(colorRolesPatch, picturesPatch)
     extendWith("extensions/extension.mpe")
 
     execute {
