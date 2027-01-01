@@ -4,6 +4,12 @@ A Material 3 Expressive redesign for Apple Music on Android, for use with [Morph
 
 It only changes how the app looks and moves. It does not unlock anything: you still need your own Apple Music subscription.
 
+<p align="center">
+  <img src=".github/assets/screenshots/home.jpg" alt="Home with the floating mini player and tab bar" width="32%">
+  <img src=".github/assets/screenshots/player.jpg" alt="The full screen player" width="32%">
+  <img src=".github/assets/screenshots/album.jpg" alt="An album page" width="32%">
+</p>
+
 ## What it changes
 
 - Floating tab bar and mini player that shrink to a round cover while you scroll
