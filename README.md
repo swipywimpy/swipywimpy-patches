@@ -1,0 +1,55 @@
+# swipywimpy's patches
+
+A Material 3 Expressive redesign for Apple Music on Android, for use with [Morphe](https://morphe.software).
+
+It only changes how the app looks and moves. It does not unlock anything: you still need your own Apple Music subscription.
+
+## What it changes
+
+- Floating tab bar and mini player that shrink to a round cover while you scroll
+- Player, queue and lyrics buttons in Material 3 Expressive shapes, with spring animations
+- Songs, playlists, albums, artists, search, Replay and settings as rounded, grouped cards
+- Material colors in light and dark mode
+- Google Sans Flex instead of Apple's font
+- Blur under the top buttons and the bottom bar
+
+An optional second patch gives the Sing button and settings pages of the Nich87 patches the same look.
+
+## How to use
+
+You need Apple Music **7.1.0** and Android 12L or newer.
+
+Click the button below on your phone, or add this address as a source in Morphe Manager: https://github.com/swipywimpy/swipywimpy-patches
+
+<a href="https://morphe.software/add-source?github=swipywimpy/swipywimpy-patches">
+  <img src=".github/assets/add-to-morphe.svg" alt="Add to Morphe" height="48">
+</a>
+
+Then choose Apple Music and patch it. This repository does not contain or link to the Apple Music app.
+
+Parts of the redesign can be turned off in the options of the patch. Those combinations are not tested and can cause bugs.
+
+Designed mostly for phones. Tablets have had little testing.
+
+## Patches list
+
+<!-- PATCHES_START -->
+
+The list appears here with the first release.
+
+<!-- PATCHES_END -->
+
+## Building
+
+- Run `./gradlew buildAndroid`
+- The patches file is in `patches/build/libs/patches-*.mpp`
+
+See the [Morphe documentation](https://github.com/MorpheApp/morphe-documentation) for how to set it up. Changes go to the `dev` branch.
+
+## License
+
+[GNU General Public License v3.0](LICENSE), with the additional terms in [NOTICE](NOTICE).
+
+Based on the [Morphe patches template](https://github.com/MorpheApp/morphe-patches-template) (https://morphe.software). The bundled fonts, Google Sans Flex and Roboto Flex, are under the [SIL Open Font License](patches/src/main/resources/m3e/font).
+
+Made with love and Claude. Not affiliated with Apple, Google or the Morphe project. Apple Music is a trademark of Apple Inc.

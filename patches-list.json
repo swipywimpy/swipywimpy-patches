@@ -1,0 +1,133 @@
+{
+  "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file. If you are not using semantic release, then on every release regenerate this file by running \"./gradlew generatePatchesList\" and commit patches-list.json with patches-bundle.json",
+  "version": "0.6.5",
+  "patches": [
+    {
+      "name": "Material 3 Expressive",
+      "description": "Redesigns the whole app with the official shapes, colors, motion and font of Material 3 Expressive. Its parts can be turned off in the options. Warning: it is only tested with everything turned on. Turning parts off can cause bugs, crashes or a mixed look.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.apple.android.music",
+          "name": "Apple Music",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#FA243C",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "7.1.0",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "theme",
+          "title": "Theme and colors",
+          "description": "Material You colors from your wallpaper, rounder shapes, loading indicator and sheets.",
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": true,
+          "values": null
+        },
+        {
+          "key": "font",
+          "title": "Google Sans Flex",
+          "description": "Replaces the fonts of Apple with the font of Material 3 Expressive.",
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": true,
+          "values": null
+        },
+        {
+          "key": "player",
+          "title": "Player and navigation",
+          "description": "Floating navigation bar, mini player and full screen player. Stays on while the top bar is on.",
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": true,
+          "values": null
+        },
+        {
+          "key": "topBar",
+          "title": "Top bar",
+          "description": "Connected and blurred buttons at the top of pages, and a blur that grows under them while you scroll.",
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": true,
+          "values": null
+        },
+        {
+          "key": "lists",
+          "title": "Lists, cards and pages",
+          "description": "Songs, albums, playlists and links as Material cards, on every tab.",
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": true,
+          "values": null
+        },
+        {
+          "key": "buttons",
+          "title": "Buttons and dialogs",
+          "description": "Material buttons that change their shape when you press them, dialogs, and the artist and concert pages.",
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": true,
+          "values": null
+        },
+        {
+          "key": "settings",
+          "title": "Settings",
+          "description": "Settings as groups of Material cards with icons and switches.",
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": true,
+          "values": null
+        },
+        {
+          "key": "hidePicture",
+          "title": "Hide profile picture on Home",
+          "description": "Removes the picture next to the menu. Your account is still in that menu.",
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": true,
+          "values": null
+        }
+      ]
+    },
+    {
+      "name": "Nich87 compatibility",
+      "description": "Gives the Sing button and the settings pages of the Nich87 patches the Material 3 Expressive look. Only does something if the app already has those patches.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.apple.android.music",
+          "name": "Apple Music",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#FA243C",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "7.1.0",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    }
+  ]
+}
