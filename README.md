@@ -2,6 +2,8 @@
 
 A Material 3 Expressive redesign for Apple Music on Android, for use with [Morphe](https://morphe.software).
 
+Still in alpha; expect some bugs
+
 It only changes how the app looks and moves. It does not unlock anything: you still need your own Apple Music subscription.
 
 <p align="center">
@@ -35,7 +37,7 @@ Then choose Apple Music and patch it. This repository does not contain or link t
 
 Parts of the redesign can be turned off in the options of the patch. Those combinations are not tested and can cause bugs.
 
-Designed and tested only on phone; tablet has many bugs. Comming Soon.
+Designed and tested only on phone; tablet has many bugs. Coming Soon.
 
 ## Found a bug?
 
