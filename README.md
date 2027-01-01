@@ -13,7 +13,7 @@ It only changes how the app looks and moves. It does not unlock anything: you st
 - Google Sans Flex instead of Apple's font
 - Blur under the top buttons and the bottom bar
 
-An optional second patch gives the Sing button and settings pages of the Nich87 patches the same look.
+An optional second patch gives the Sing button and settings pages of the [Nich87 patches](https://github.com/Nich87/nich87-patches) the same look. Do not use its Liquid Glass bottom bar, Minimize bottom bar on scroll or Hide bottom bar tabs with this patch. Never tested and will likely cause bugs.
 
 ## How to use
 
@@ -29,7 +29,7 @@ Then choose Apple Music and patch it. This repository does not contain or link t
 
 Parts of the redesign can be turned off in the options of the patch. Those combinations are not tested and can cause bugs.
 
-Designed mostly for phones. Tablets have had little testing.
+Designed and tested only on phone; tablet has many bugs. Comming Soon.
 
 ## Patches list
 
