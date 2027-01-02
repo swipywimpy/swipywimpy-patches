@@ -48,7 +48,7 @@ Tell me the name of your phone (for example Galaxy S25), what happened and how t
 ## Patches list
 
 <!-- PATCHES_START -->
-> **[v0.6.6](https://github.com/swipywimpy/swipywimpy-patches/releases/tag/v0.6.6)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**2 patches** across **1 app**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v0.6.7](https://github.com/swipywimpy/swipywimpy-patches/releases/tag/v0.6.7)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**2 patches** across **1 app**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|
