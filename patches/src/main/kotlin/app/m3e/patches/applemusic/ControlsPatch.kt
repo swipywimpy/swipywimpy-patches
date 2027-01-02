@@ -347,7 +347,7 @@ internal val controlLooksPatch: Patch = resourcePatch {
 
 /** Controls that draw themselves by code. */
 internal val controlsPatch: Patch = bytecodePatch {
-    dependsOn(popupsPatch, composePartsPatch)
+    dependsOn(editPagesPatch, popupsPatch, composePartsPatch, peoplePatch)
     extendWith("extensions/extension.mpe")
 
     executeIfNeeded({ controlsPatch }) {
