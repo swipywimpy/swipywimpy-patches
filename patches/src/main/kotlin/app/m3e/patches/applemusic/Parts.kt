@@ -29,6 +29,7 @@ internal val parts = listOf(
     Part("buttons", "Buttons and dialogs", "Material buttons that change their shape when you press them, dialogs, and the artist and concert pages.") { buttonsPatch },
     Part("settings", "Settings", "Settings as groups of Material cards with icons and switches.") { settingsPatch },
     Part("controls", "Menus, messages and controls", "Menus, sheets with choices, tips, messages, switches, sliders, text fields and progress bars.") { controlsPatch },
+    Part("widgets", "Widgets", "Widgets of the home screen with the colors of your wallpaper, Material shapes and connected buttons.") { widgetPatch },
     Part("hidePicture", "Hide profile picture on Home", "Removes the picture next to the menu. Your account is still in that menu.") { homePicturePatch },
 )
 
