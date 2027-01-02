@@ -15,6 +15,7 @@ import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
 import android.os.SystemClock;
 import android.util.AttributeSet;
+import android.view.View;
 
 import org.xmlpull.v1.XmlPullParser;
 
@@ -278,6 +279,12 @@ public class ButtonShape extends Drawable {
         hotY = y;
     }
 
+    /** Whether the text is read from right to left. Not every view has told its background. */
+    private boolean isMirrored() {
+        Callback owner = getCallback();
+        return (owner instanceof View ? ((View) owner).getLayoutDirection() : getLayoutDirection()) == View.LAYOUT_DIRECTION_RTL;
+    }
+
     private void updateShape(float inset) {
         if (outer < 0) {
             outer = targetOuter();
@@ -286,7 +293,7 @@ public class ButtonShape extends Drawable {
         Rect bounds = getBounds();
         float limit = Math.min(bounds.width(), bounds.height()) / 2f;
         float out = Math.max(0, Math.min(limit, outer) - inset), in = Math.max(0, Math.min(limit, inner) - inset);
-        boolean rtl = getLayoutDirection() == android.view.View.LAYOUT_DIRECTION_RTL;
+        boolean rtl = isMirrored();
         float left = part == null || part.equals(rtl ? "end" : "start") ? out : in;
         float right = part == null || part.equals(rtl ? "start" : "end") ? out : in;
         radii[0] = radii[1] = radii[6] = radii[7] = left;

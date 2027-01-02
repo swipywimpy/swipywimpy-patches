@@ -64,6 +64,11 @@ public final class StationsCard {
         long size = ComposeDraw.size(scope);
         float width = Float.intBitsToFloat((int) (size >> 32)), height = Float.intBitsToFloat((int) size);
         float left = -INSET * dp, right = left + COLUMNS * width + (COLUMNS - 1) * GAP * dp;
+        if (M3E.isMirrored()) {
+            float start = left;
+            left = width - right;
+            right = width - start;
+        }
         float top = first ? -INSET * dp : 0;
         // The next row is drawn over this one, so the space between them only has to be large enough.
         float bottom = height + (last ? INSET - bottom(row) : 2 * GAP) * dp;

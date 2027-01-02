@@ -5,6 +5,7 @@ import android.graphics.Paint;
 import android.text.BoringLayout;
 import android.text.SpannableString;
 import android.text.Spanned;
+import android.text.StaticLayout;
 import android.text.TextDirectionHeuristic;
 import android.text.TextPaint;
 import android.text.style.LineHeightSpan;
@@ -34,6 +35,17 @@ public final class TextLines {
                     || letter >= 0xFE70 && letter < 0xFEFF) return true;
         }
         return false;
+    }
+
+    /** How much higher a line with this text is than others, which depends on the fonts of the phone. */
+    static float growth(String text) {
+        return isHigher(text) ? (float) height(text, true) / height(text, false) : 1;
+    }
+
+    private static int height(String text, boolean higher) {
+        TextPaint paint = new TextPaint(paint());
+        return StaticLayout.Builder.obtain(text, 0, text.length(), paint, (int) paint.measureText(text) + 1)
+                .setIncludePad(false).setMaxLines(1).setUseLineSpacingFromFallbacks(higher).build().getLineBottom(0);
     }
 
     public static void prepare(TextView view, CharSequence text) {

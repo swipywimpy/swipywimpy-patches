@@ -91,7 +91,8 @@ public final class PinsCard {
         // The grid only has the rows that are on the screen, but the card goes on.
         float above = first ? 0 : corner * 4, below = last ? 0 : corner * 4;
         // A single row that is not full still gets a card of the full width.
-        if (columns > 1) right = Math.max(right, width(layout));
+        if (columns > 1 && M3E.isMirrored()) left = 0;
+        else if (columns > 1) right = Math.max(right, width(layout));
         paint.setColor(M3E.color("m3e_row"));
         ComposeDraw.canvas(scope).drawRoundRect(left, top - above, right, bottom + below, corner, corner, paint);
     }

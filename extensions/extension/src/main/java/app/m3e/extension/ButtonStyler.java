@@ -89,7 +89,8 @@ public class ButtonStyler extends View implements ViewTreeObserver.OnPreDrawList
             View child = group.getChildAt(i);
             if (child != button && child.getVisibility() == VISIBLE) other = child;
         }
-        shape.join(other == null ? null : button.getLeft() < other.getLeft() ? "start" : "end");
+        boolean mirrored = group.getLayoutDirection() == LAYOUT_DIRECTION_RTL;
+        shape.join(other == null ? null : button.getLeft() < other.getLeft() != mirrored ? "start" : "end");
     }
 
     /** The round buttons of a playlist are beside the main one, and look like those of albums. */

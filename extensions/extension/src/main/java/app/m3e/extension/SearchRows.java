@@ -110,9 +110,10 @@ public final class SearchRows {
         float above = ((place & FIRST) != 0 ? OUTER_CORNER : INNER_CORNER) * dp;
         float below = ((place & LAST) != 0 ? OUTER_CORNER : INNER_CORNER) * dp;
         // Most rows end where the card does, but those of radio episodes end at the edge of the screen.
-        float end = width >= context.getResources().getDisplayMetrics().widthPixels ? width - START * dp : width;
+        float before = START * dp, after = width >= context.getResources().getDisplayMetrics().widthPixels ? START * dp : 0;
+        boolean mirrored = M3E.isMirrored();
         path.rewind();
-        path.addRoundRect(START * dp, HALF_GAP * dp, end, height - HALF_GAP * dp,
+        path.addRoundRect(mirrored ? after : before, HALF_GAP * dp, width - (mirrored ? before : after), height - HALF_GAP * dp,
                 new float[] {above, above, above, above, below, below, below, below}, Path.Direction.CW);
         paint.setColor(M3E.color("m3e_row"));
         canvas.drawPath(path, paint);
