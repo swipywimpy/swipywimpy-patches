@@ -136,7 +136,7 @@ public final class AboutPage {
         add(page, morphe, -1, -2, 20, 0, 0);
         // Like the version and the copyright below the settings.
         TextView made = text(activity, "Made with love and Claude", 14, "regular", "m3e_on_surface");
-        made.setTextColor(android.graphics.Color.luminance(background) > 0.5f ? 0x993C3C43 : 0x99EBEBF5);
+        made.setTextColor(color("m3e_on_surface") & 0xFFFFFF | 0xD1000000);
         add(page, made, -1, -2, 36, 16, 24);
 
         ScrollView scroller = new ScrollView(activity);

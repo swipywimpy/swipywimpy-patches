@@ -13,6 +13,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import org.w3c.dom.Element
 
 private const val NICH = "Lapp/voidhack/extension/applemusic"
 private const val LOOK = "Lapp/m3e/extension/NichLook;"
@@ -29,6 +30,26 @@ private val nichResourcePatch = resourcePatch {
             """.trimIndent(),
         )
         // The Sing button, as large as the one on the other side and at the same height.
+        // Their text fields are made in code and had a plain line. The ones of the app have their look from its layouts.
+        if (get("res/drawable/m3e_field.xml").exists()) document("res/values/styles.xml").use { styles ->
+            fun Element.item(name: String, value: String) = appendChild(styles.createElement("item").also {
+                it.setAttribute("name", name)
+                it.textContent = value
+            })
+            val style = styles.createElement("style").also {
+                it.setAttribute("name", "M3eEditText")
+                it.setAttribute("parent", "@android:style/Widget.Material.EditText")
+                styles.documentElement.appendChild(it)
+            }
+            style.item("android:background", "@drawable/m3e_field")
+            listOf("android:paddingStart", "android:paddingEnd").forEach { style.item(it, "16.0dp") }
+            style.item("android:minHeight", "56.0dp")
+            style.item("android:textSize", "16.0sp")
+            style.item("android:textColor", "@color/m3e_on_surface")
+            style.item("android:textColorHint", "@color/m3e_on_surface_variant")
+            styles.elements("style").firstOrNull { it.getAttribute("name") == "AppTheme" }?.item("android:editTextStyle", "@style/M3eEditText")
+        }
+
         val slot = get("res/layout/voidhack_sing_slot.xml")
         if (slot.exists()) document("res/layout/voidhack_sing_slot.xml").use {
             it.documentElement.set(

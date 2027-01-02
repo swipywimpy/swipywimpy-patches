@@ -13,7 +13,7 @@ val expressivePatch = bytecodePatch(
 ) {
     compatibleWith(APPLE_MUSIC)
     // The picture comes last, because the buttons also change the header of Home.
-    dependsOn(colorRolesPatch, themePatch, fontPatch, playerPatch, topBarPatch, listsPatch, buttonsPatch, settingsPatch, homePicturePatch, aboutPatch, namesPatch)
+    dependsOn(colorRolesPatch, themePatch, fontPatch, playerPatch, topBarPatch, listsPatch, buttonsPatch, settingsPatch, controlsPatch, homePicturePatch, aboutPatch, namesPatch)
     parts.forEach { it.option() }
 
     execute { }

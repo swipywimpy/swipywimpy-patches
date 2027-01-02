@@ -38,12 +38,12 @@ public class ShiftedItem extends View {
     /** The last item of a row ends as far from the edge as the first one begins. */
     private static void endRow(View item, View row, Rect space) {
         ViewGroup.MarginLayoutParams margins = (ViewGroup.MarginLayoutParams) item.getLayoutParams();
-        int edge = Math.round(END * item.getResources().getDisplayMetrics().density);
+        int edge = Math.round((isSong(item) ? END - 6 : END) * item.getResources().getDisplayMetrics().density);
         if (item.getLayoutDirection() == LAYOUT_DIRECTION_RTL) space.left = edge - row.getPaddingLeft() - margins.leftMargin;
         else space.right = edge - row.getPaddingRight() - margins.rightMargin;
     }
 
-    private static boolean isInRow(View item) {
+    static boolean isInRow(View item) {
         return item.getParent() instanceof View && item.getParent().getClass().getSimpleName().equals("AbsolutePeekCarousel");
     }
 
@@ -76,10 +76,15 @@ public class ShiftedItem extends View {
             int id = ((View) parent).getId();
             if (id == NO_ID) continue;
             if (id == id(item, "grouping_recycler") || id == id(item, "list_view") || id == id(item, "playlist_fragment_container")) {
-                return item.getClass().getSimpleName().equals("SwipingListView") ? 8 : INSET;
+                return item.getClass().getSimpleName().equals("SwipingListView") ? 8 : isSong(item) ? 12 : INSET;
             }
         }
         return 0;
+    }
+
+    /** The songs that can be added to a playlist. A row of these has 4dp beside its card, and 16dp for a star. */
+    private static boolean isSong(View item) {
+        return item.getId() == id(item, "collection_list_item");
     }
 
     private static int id(View view, String name) {

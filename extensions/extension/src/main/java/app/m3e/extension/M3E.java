@@ -1,6 +1,8 @@
 package app.m3e.extension;
 
 import android.animation.ValueAnimator;
+import android.annotation.SuppressLint;
+import android.app.Activity;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.content.res.Configuration;
@@ -8,10 +10,13 @@ import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.Paint;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewParent;
+import android.view.WindowInsetsController;
 
 import java.lang.ref.WeakReference;
 import java.util.Map;
@@ -44,9 +49,41 @@ public final class M3E {
         screen = new WeakReference<>(activity);
     }
 
+    /** Called when the launcher opens the screen that sets up a widget, which can happen before the app has any other. */
+    public static void onSetup(Context activity) {
+        if (screen.get() == null) onScreen(activity);
+        // The clock and the other icons above these screens were white, also on a white page.
+        if (activity instanceof Activity) {
+            new Handler(Looper.getMainLooper()).post(() -> {
+                WindowInsetsController bars = ((Activity) activity).getWindow().getInsetsController();
+                int light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS;
+                boolean night = (activity.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+                if (bars != null) bars.setSystemBarsAppearance(night ? 0 : light, light);
+            });
+        }
+    }
+
     static void register(View view) {
         context = view.getContext().getApplicationContext();
         views.add(view);
+    }
+
+    /** The app itself, which exists before any of its screens: its widgets are made without one. */
+    @SuppressLint({"PrivateApi", "DiscouragedPrivateApi"})
+    static Context application() {
+        if (context == null) {
+            try {
+                context = (Context) Class.forName("android.app.ActivityThread").getMethod("currentApplication").invoke(null);
+            } catch (ReflectiveOperationException e) {
+                Log.w(TAG, "No app context", e);
+            }
+        }
+        return context;
+    }
+
+    private static Context source() {
+        Context source = screen.get();
+        return source == null ? application() : source;
     }
 
     /** The numbers of our colors by name. */
@@ -57,8 +94,7 @@ public final class M3E {
      * screens know about: the application itself always has that of the phone.
      */
     static int color(String name) {
-        Context source = screen.get();
-        if (source == null) source = context;
+        Context source = source();
         if (source == null) return 0;
         // Looking a name up is slow, and some of these are needed for every frame.
         Integer id = COLORS.get(name);
@@ -67,19 +103,16 @@ public final class M3E {
     }
 
     static android.content.res.Resources resources() {
-        Context source = screen.get();
-        if (source == null) source = context;
+        Context source = source();
         return source == null ? null : source.getResources();
     }
 
     static String app() {
-        Context source = screen.get();
-        return (source == null ? context : source).getPackageName();
+        return source().getPackageName();
     }
 
     static float density() {
-        Context source = screen.get();
-        if (source == null) source = context;
+        Context source = source();
         return source == null ? 1 : source.getResources().getDisplayMetrics().density;
     }
 
@@ -92,6 +125,12 @@ public final class M3E {
         if (playing == value) return;
         playing = value;
         for (View view : views) view.postInvalidateOnAnimation();
+    }
+
+    /** Whether text is read from right to left, for code that has no view of its own. */
+    static boolean isMirrored() {
+        Context source = source();
+        return source != null && source.getResources().getConfiguration().getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
     }
 
     static boolean isNight(View view) {

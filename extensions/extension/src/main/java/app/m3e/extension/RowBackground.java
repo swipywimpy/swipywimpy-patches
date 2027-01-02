@@ -29,7 +29,7 @@ import java.util.WeakHashMap;
  */
 public class RowBackground extends View implements ViewTreeObserver.OnPreDrawListener {
     static final int OUTER_CORNER = 20;
-    private static final int INNER_CORNER = 5;
+    static final int INNER_CORNER = 5;
     /** Half of the space between two rows. */
     static final int HALF_GAP = 1;
     /** The space beside the cards of the queue, which is also the padding in their layouts. */
@@ -42,11 +42,13 @@ public class RowBackground extends View implements ViewTreeObserver.OnPreDrawLis
     private final float dp = getResources().getDisplayMetrics().density;
     private final Shape backdrop = new Shape();
     private final Shape mask = new Shape();
-    private final int rowColor = color("m3e_row");
+    private int rowColor;
     private final int playingColor = color("m3e_row_playing");
     private ViewGroup row;
     private View item;
     private View bars;
+    /** Only in sheets with choices: the mark of the one that is chosen. */
+    private View mark;
     private boolean joinsAbove;
     private boolean joinsBelow;
     private int color;
@@ -54,10 +56,43 @@ public class RowBackground extends View implements ViewTreeObserver.OnPreDrawLis
     private TextView title;
     private boolean inQueue;
     private boolean dragged;
+    private final boolean inSheet;
+    /** The app puts the space above such a row inside of it. */
+    private boolean isSwitch;
+    private boolean moved;
+    /** How far the row has let go of its neighbours because it is pulled to a side, from 0 to 1. */
+    private float pulled;
+    private static final int PULL = 48;
 
     public RowBackground(Context context, AttributeSet attrs) {
         super(context, attrs);
         setVisibility(GONE);
+        // Rows on top of a sheet have a color of their own, which their layout gives here.
+        ColorStateList own = getBackgroundTintList();
+        rowColor = own == null ? color("m3e_row") : own.getDefaultColor();
+        inSheet = own != null;
+    }
+
+    /** The page with a whole chart has the rows of its carousel, but less space beside them, so these were not in the middle. */
+    private void move() {
+        if (moved || item.getParent().getClass().getSimpleName().equals("SwipingListView") || row.findViewById(id("swiping_chart_item_a2_subtitle", "id")) == null) return;
+        moved = true;
+        int more = Math.round(6 * dp);
+        row.setPaddingRelative(row.getPaddingStart() + more, row.getPaddingTop(), row.getPaddingEnd(), row.getPaddingBottom());
+        setPaddingRelative(getPaddingStart() + more, getPaddingTop(), getPaddingEnd(), getPaddingBottom());
+    }
+
+    /**
+     * The page that adds songs to a playlist suggests some of them in columns. The app takes away the space beside such a row, so its
+     * cover would begin before the card. That page is in a window, where cards have another color.
+     */
+    private boolean isSuggested() {
+        if (item != row || row.getId() != id("collection_list_item", "id") || !ShiftedItem.isInRow(item)) return false;
+        int side = Math.round(4 * dp);
+        setPaddingRelative(side, getPaddingTop(), side, getPaddingBottom());
+        row.setPaddingRelative(0, row.getPaddingTop(), side, row.getPaddingBottom());
+        rowColor = color("m3e_sheet_row");
+        return true;
     }
 
     private int color(String name) {
@@ -79,8 +114,14 @@ public class RowBackground extends View implements ViewTreeObserver.OnPreDrawLis
         if (item != null) ROWS.put(item, this);
         row = (ViewGroup) getParent();
         bars = findBars(row);
+        if (item == row) move();
+        if (inSheet) {
+            isSwitch = row.getId() == id("small_switch", "id");
+            mark = row.findViewById(id("checkmark", "id"));
+            if (mark == null) mark = row.findViewById(id("list_checkmark", "id"));
+        }
         inQueue = row.getId() == id("upnext_item_container", "id") || row.getId() == id("history_item_container", "id");
-        if (inQueue || row.getId() == id("collection_list_item", "id")) title = row.findViewById(id("title", "id"));
+        if (inQueue || !inSheet && row.getId() == id("collection_list_item", "id") && !isSuggested()) title = row.findViewById(id("title", "id"));
         else if (row.getId() == id("new_playlist_add_music_container", "id")) title = row.findViewById(id("list_title", "id"));
         int ripple = (inQueue && title != null ? title.getCurrentTextColor() : color("m3e_tab_active")) & 0x00FFFFFF | 0x24000000;
         // Rows are attached before they are measured. Later, a new background would have the queue laid out once more, and
@@ -97,6 +138,12 @@ public class RowBackground extends View implements ViewTreeObserver.OnPreDrawLis
         if (inQueue && item != null) item.setClipBounds(null);
         if (item != null) ROWS.remove(item, this);
         super.onDetachedFromWindow();
+    }
+
+    /** Some lists have a space above their first row, which the app puts inside of that row. */
+    static int spaceAbove(View item) {
+        RowBackground own = ROWS.get(item);
+        return own == null || own.row == null || own.inSheet && !own.isSwitch ? 0 : own.row.getPaddingTop();
     }
 
     /** Whether this item of a list has a backdrop. */
@@ -150,14 +197,20 @@ public class RowBackground extends View implements ViewTreeObserver.OnPreDrawLis
             if (dragged) above = below = false;
             makeRoom(list);
         }
-        boolean playing = bars != null && bars.isShown();
-        int now = inQueue && title != null ? title.getCurrentTextColor() & 0x00FFFFFF | (dragged ? 0x40 : 0x1E) << 24
+        boolean playing = bars != null && bars.isShown(), picked = mark != null && mark.getVisibility() == VISIBLE;
+        boolean lifted = inSheet && isDragged(item);
+        if (picked || lifted) above = below = false;
+        int now = picked ? color("m3e_secondary_container") : lifted ? color("m3e_surface_highest") : inQueue && title != null ? title.getCurrentTextColor() & 0x00FFFFFF | (dragged ? 0x40 : 0x1E) << 24
                 : title != null ? RowColors.veil(title.getCurrentTextColor(), playing)
                 : playing ? playingColor : rowColor;
-        if (above != joinsAbove || below != joinsBelow || now != color) {
+        float pull = Math.min(Math.abs(item.getTranslationX()) / (PULL * dp), 1);
+        // The list moves the row after this, so there has to be one more look at it.
+        if (pull != pulled) row.postInvalidateOnAnimation();
+        if (above != joinsAbove || below != joinsBelow || now != color || pull != pulled) {
             joinsAbove = above;
             joinsBelow = below;
             color = now;
+            pulled = pull;
             backdrop.invalidateSelf();
             mask.invalidateSelf();
         }
@@ -192,12 +245,13 @@ public class RowBackground extends View implements ViewTreeObserver.OnPreDrawLis
         @Override
         public void draw(Canvas canvas) {
             Rect bounds = getBounds();
-            float top = (joinsAbove ? INNER_CORNER : OUTER_CORNER) * dp;
-            float bottom = (joinsBelow ? INNER_CORNER : OUTER_CORNER) * dp;
+            float inner = INNER_CORNER + (OUTER_CORNER - INNER_CORNER) * pulled;
+            float top = (joinsAbove ? inner : OUTER_CORNER) * dp;
+            float bottom = (joinsBelow ? inner : OUTER_CORNER) * dp;
             for (int i = 0; i < 8; i++) radii[i] = i < 4 ? top : bottom;
             path.rewind();
             // The app pushes the first row of some lists down with padding.
-            path.addRoundRect(bounds.left + getPaddingLeft(), bounds.top + row.getPaddingTop() + HALF_GAP * dp,
+            path.addRoundRect(bounds.left + getPaddingLeft(), bounds.top + (inSheet && !isSwitch ? 0 : row.getPaddingTop()) + HALF_GAP * dp,
                     bounds.right - getPaddingRight(), bounds.bottom - HALF_GAP * dp, radii, Path.Direction.CW);
             paint.setColor(color);
             canvas.drawPath(path, paint);

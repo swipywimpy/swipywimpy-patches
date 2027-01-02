@@ -78,7 +78,7 @@ public final class LoadingShape extends Drawable implements Animatable {
         if (running && isVisible()) invalidateSelf();
     }
 
-    private static void draw(Canvas canvas, float x, float y, float size, long time, Path path, Paint paint) {
+    static void draw(Canvas canvas, float x, float y, float size, long time, Path path, Paint paint) {
         int step = (int) (time / MORPH);
         float progress = spring((time - step * MORPH) / 1000);
         float[] from = SHAPES[step % SHAPES.length], to = SHAPES[(step + 1) % SHAPES.length];
@@ -99,6 +99,25 @@ public final class LoadingShape extends Drawable implements Animatable {
         canvas.restore();
     }
 
+    /** Before it loads: a circle that becomes the first shape, and turns, the further a list is pulled. */
+    static void pulled(Canvas canvas, float x, float y, float size, float pulled, Path path, Paint paint) {
+        float progress = Math.max(0, Math.min(1, pulled)), radius = size / 2 * ACTIVE;
+        path.rewind();
+        for (int i = 0; i < POINTS; i++) {
+            float distance = radius * (1 + (SHAPES[0][i] - 1) * progress);
+            double angle = 2 * Math.PI * i / POINTS;
+            float px = (float) Math.cos(angle) * distance, py = (float) Math.sin(angle) * distance;
+            if (i == 0) path.moveTo(px, py);
+            else path.lineTo(px, py);
+        }
+        path.close();
+        canvas.save();
+        canvas.translate(x, y);
+        canvas.rotate((progress - 1) * 180);
+        canvas.drawPath(path, paint);
+        canvas.restore();
+    }
+
     private static final Path composePath = new Path();
     private static final Paint composePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private static long composeStart, composeLast;
@@ -112,8 +131,19 @@ public final class LoadingShape extends Drawable implements Animatable {
         long now = SystemClock.uptimeMillis();
         if (now - composeLast > 500) composeStart = now;
         composeLast = now;
-        composePaint.setColor(Math.min(width, height) < 28 * M3E.density() ? (int) (color >>> 32) : M3E.color("m3e_primary"));
+        boolean own = Math.min(width, height) < 28 * M3E.density() || (int) (color >>> 32) == M3E.color("m3e_on_primary_container");
+        composePaint.setColor(own ? (int) (color >>> 32) : M3E.color("m3e_primary"));
         draw(canvas, width / 2, height / 2, Math.min(width, height) * 1.2f, now - composeStart, composePath, composePaint);
+    }
+
+    /** The same in Jetpack Compose for a list that is being pulled. */
+    public static void composePulled(Object scope, long color, float pulled) {
+        Canvas canvas = ComposeDraw.canvas(scope);
+        long size = ComposeDraw.size(scope);
+        float width = Float.intBitsToFloat((int) (size >> 32)), height = Float.intBitsToFloat((int) size);
+        if (canvas == null) return;
+        composePaint.setColor((int) (color >>> 32));
+        pulled(canvas, width / 2, height / 2, Math.min(width, height) * 1.2f, pulled, composePath, composePaint);
     }
 
     @Override

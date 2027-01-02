@@ -249,7 +249,27 @@ internal val settingsPatch: Patch = bytecodePatch {
         drawTitle.enlargeTitle()
         // Two pages have a title of their own.
         val settings = "Lcom/apple/android/music/settings2/fragment"
-        mutableClassDefBy("$settings/DiagnosticsFragment;").methods.first { m -> m.calls().any { it.isTitle() } }.enlargeTitle()
+        mutableClassDefBy("$settings/DiagnosticsFragment;").methods.first { m -> m.calls().any { it.isTitle() } }.apply {
+            enlargeTitle()
+            // The text of this page starts where its title does, 4dp further in.
+            title.addStatic(
+                "m3eTextSide", modifier, emptyList(), 5,
+                """
+                    sget-object v0, $empty
+                    const v1, 0x40800000
+                    const/4 v2, 0x0
+                    move v3, v1
+                    move v4, v2
+                    invoke-static { v0, v1, v2, v3, v4 }, ${names.padding(4)}
+                    move-result-object v0
+                    return-object v0
+                """,
+            )
+            val text = at("text of a page") { it.returnType == "V" && it.types().let { all -> all.size == 18 && all[1] == modifier && all[2] == "J" && all.takeLast(3) == listOf("I", "I", "I") } }
+            val first = (code()[text] as RegisterRangeInstruction).startRegister
+            val mask = (text downTo 0).first { code()[it].let { line -> line is NarrowLiteralInstruction && (line as OneRegisterInstruction).registerA == first + 21 } }
+            addInstructions(text, "invoke-static { }, $titleType->m3eTextSide()$modifier\nmove-result-object v${first + 1}\nconst v${first + 21}, ${(code()[mask] as NarrowLiteralInstruction).narrowLiteral and 2.inv()}")
+        }
         fun created(type: ClassDef) = type.methods.flatMap { it.calls() }.filter { it.name == "<init>" && it.definingClass != type.type }
             .map { it.definingClass }.distinct().mapNotNull { name -> classDefByOrNull { it.type == name } }
         created(find("quality page") { it.type == "$settings/AudioQualityOptionsSettingsFragment;" }).flatMap(::created)

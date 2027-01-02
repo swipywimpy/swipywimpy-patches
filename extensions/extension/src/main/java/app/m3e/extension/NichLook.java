@@ -2,7 +2,6 @@ package app.m3e.extension;
 
 import android.app.Dialog;
 import android.content.res.ColorStateList;
-import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
@@ -16,6 +15,8 @@ import android.widget.FrameLayout;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
 import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
@@ -39,14 +40,14 @@ public final class NichLook {
     public static void page(Dialog dialog, View view) {
         if (!(view instanceof LinearLayout) || M3E.context == null) return;
         LinearLayout root = (LinearLayout) view;
-        update(root);
-        root.getViewTreeObserver().addOnGlobalLayoutListener(() -> update(root));
+        update(root, dialog);
+        root.getViewTreeObserver().addOnGlobalLayoutListener(() -> update(root, dialog));
     }
 
-    private static void update(LinearLayout root) {
+    private static void update(LinearLayout root, Dialog dialog) {
         try {
             // Other dialogs have no such bar.
-            if (!header(root)) return;
+            if (!header(root, dialog)) return;
             for (int i = 1; i < root.getChildCount(); i++) {
                 View child = root.getChildAt(i);
                 if (child.getClass() == View.class) hide(child);
@@ -81,7 +82,7 @@ public final class NichLook {
     }
 
     /** A round button to go back, and a large title below it. */
-    private static boolean header(LinearLayout root) {
+    private static boolean header(LinearLayout root, Dialog dialog) {
         if (!(root.getChildAt(0) instanceof FrameLayout)) return false;
         FrameLayout bar = (FrameLayout) root.getChildAt(0);
         TextView title = null;
@@ -91,7 +92,15 @@ public final class NichLook {
             if (child instanceof ImageButton && back == null) back = (ImageButton) child;
             else if (child instanceof TextView && title == null) title = (TextView) child;
         }
-        if (title == null || back == null) return false;
+        if (back == null) return false;
+        if (title == null) {
+            // Pages with a choice only have the name of their window.
+            CharSequence name = dialog.getWindow() == null ? null : dialog.getWindow().getAttributes().getTitle();
+            if (name == null || name.length() == 0) return false;
+            title = new TextView(bar.getContext());
+            title.setText(name);
+            bar.addView(title);
+        }
         if (!done.add(bar)) return true;
 
         ViewGroup.LayoutParams size = bar.getLayoutParams();
@@ -125,6 +134,7 @@ public final class NichLook {
         Drawable arrow = drawable(back, "m3e_back");
         if (arrow != null) back.setImageDrawable(arrow);
         back.setImageTintList(ColorStateList.valueOf(M3E.color("m3e_on_surface")));
+        back.setImageAlpha(0xFF);
         return true;
     }
 
@@ -135,7 +145,13 @@ public final class NichLook {
     private static void body(LinearLayout body) {
         for (int i = 0; i < body.getChildCount(); i++) {
             View child = body.getChildAt(i);
-            if (isCard(child)) {
+            if (child instanceof RadioGroup) {
+                if (done.add(child)) {
+                    choices((RadioGroup) child);
+                    // As far below the title as the cards of the other pages.
+                    if (i == 0) body.setPadding(body.getPaddingLeft(), dp(20), body.getPaddingRight(), body.getPaddingBottom());
+                }
+            } else if (isCard(child)) {
                 card((LinearLayout) child);
             } else if (child instanceof TextView && i + 1 < body.getChildCount() && isCard(body.getChildAt(i + 1))
                     && ((TextView) child).getTypeface() != null && ((TextView) child).length() < 40 && done.add(child)) {
@@ -144,6 +160,31 @@ public final class NichLook {
                 heading.setTextColor(M3E.color("m3e_primary"));
                 heading.setPaddingRelative(dp(16), dp(16), dp(16), dp(4));
             }
+        }
+    }
+
+    /** The same list, where one row is chosen. */
+    private static void choices(RadioGroup group) {
+        group.setBackground(null);
+        group.setClipToOutline(false);
+        int last = group.getChildCount() - 1;
+        for (int i = 0; i <= last; i++) {
+            if (!(group.getChildAt(i) instanceof RadioButton)) continue;
+            RadioButton row = (RadioButton) group.getChildAt(i);
+            row.setBackground(pressable(shape(i == 0 ? 20 : 5, i == last ? 20 : 5)));
+            row.setPaddingRelative(dp(20), dp(12), dp(20), dp(12));
+            row.setMinHeight(0);
+            row.setMinimumHeight(dp(64));
+            row.setTextSize(17);
+            letters(row, 17);
+            row.setTextColor(M3E.color("m3e_on_surface"));
+            Drawable circle = row.getCompoundDrawablesRelative()[2];
+            if (circle != null) {
+                circle.setTintList(new ColorStateList(new int[][]{{android.R.attr.state_checked}, {}}, new int[]{M3E.color("m3e_primary"), M3E.color("m3e_on_surface_variant")}));
+            }
+            ViewGroup.MarginLayoutParams margins = (ViewGroup.MarginLayoutParams) row.getLayoutParams();
+            margins.topMargin = i == 0 ? 0 : dp(2);
+            row.setLayoutParams(margins);
         }
     }
 
@@ -214,16 +255,15 @@ public final class NichLook {
             }
             float size = text.getTextSize() / TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 1, text.getResources().getDisplayMetrics());
             // The sizes and colors of the rows in the app's settings.
-            boolean dark = Color.luminance(M3E.color("m3e_on_surface")) > 0.5f;
             if (size > 14.5f && size < 16.5f) {
                 text.setTextSize(17);
                 letters(text, 17);
-                text.setTextColor(dark ? 0xFFFFFFFF : 0xFF000000);
+                text.setTextColor(M3E.color("m3e_on_surface"));
             } else if (size > 11.5f && size < 13.5f) {
                 text.setTextSize(13);
                 letters(text, 13);
                 text.setLineHeight(Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 18.3f, text.getResources().getDisplayMetrics())));
-                text.setTextColor(dark ? 0x99EBEBF5 : 0x993C3C43);
+                text.setTextColor(M3E.color("m3e_on_surface") & 0xFFFFFF | 0xD1000000);
             }
         } else if (view instanceof ViewGroup) {
             for (int i = 0; i < ((ViewGroup) view).getChildCount(); i++) texts(((ViewGroup) view).getChildAt(i));

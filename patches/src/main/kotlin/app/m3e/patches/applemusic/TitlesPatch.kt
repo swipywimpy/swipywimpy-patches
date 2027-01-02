@@ -133,6 +133,22 @@ internal val titlesPatch: Patch = bytecodePatch {
             method.addInstructions(at, "invoke-virtual { v$picture }, $drawable->mutate()$drawable\nmove-result-object v$picture")
         }
 
+        // The title between the round buttons of a page sits higher than they do.
+        val round = { types: List<String> -> types.size == 5 && types[0] == "Ljava/lang/String;" && types.filterIndexed { i, _ -> i != 2 }.drop(1).all { it == "I" } && types[2].startsWith("L") }
+        fun Method.isBarTitle() = returnType == "V" && round(parameters()) && code().any { it.call()?.types() == listOf(modifier, "F", "F", "I") }
+        val bar = classDefByOrNull { type -> type.methods.any { it.isBarTitle() } } ?: fail("title of pages")
+        mutableClassDefBy(bar.type).methods.first { it.isBarTitle() }.apply {
+            val at = code().indexOfFirst { it.call()?.types() == listOf(modifier, "F", "F", "I") }
+            val sides = code()[at] as FiveRegisterInstruction
+            val placed = (code()[at + 1] as OneRegisterInstruction).registerA
+            // The register of the space at the sides is not needed any more, and the next one is 0.
+            addInstructions(
+                at + 2,
+                "const v${sides.registerD}, ${3.5f.toRawBits()}\n" +
+                    "invoke-static { v$placed, v${sides.registerE}, v${sides.registerD} }, ${names.offset}\nmove-result-object v$placed",
+            )
+        }
+
         // The title and the description of a page that opens from Search, such as a genre.
         val about = classDefByOrNull { it.type == PROFILE_PAGE }?.fields?.map { it.type }.orEmpty().filterNot { it.startsWith("Ljava/") }
         fun Method.sides() = code().let { code ->

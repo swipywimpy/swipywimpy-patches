@@ -1,10 +1,17 @@
 package app.m3e.patches.applemusic
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
+import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.Patch
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.patch.resourcePatch
+import app.morphe.patcher.util.smali.ExternalLabel
+import com.android.tools.smali.dexlib2.AccessFlags
+import com.android.tools.smali.dexlib2.iface.Method
+import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import java.nio.ByteBuffer
 
 private object Fonts
@@ -138,6 +145,24 @@ internal val fontPatch: Patch = bytecodePatch {
                 invoke-static { p0, p1, p2 }, Lapp/m3e/extension/Fonts;->axes(Landroid/content/Context;I$AXES)$AXES
                 move-result-object p2
             """,
+        )
+
+        // Google's own parts for Jetpack Compose have the font of the phone: font(name or null, weight, italic or not).
+        val typeface = "Landroid/graphics/Typeface;"
+        fun Method.isSystemFont() = returnType == typeface && AccessFlags.STATIC.isSet(accessFlags) && parameters().let { it.size == 3 && it[0] == "Ljava/lang/String;" && it[2] == "I" } &&
+            implementation?.instructions?.any { ((it as? ReferenceInstruction)?.reference as? FieldReference)?.toString() == "$typeface->DEFAULT:$typeface" } == true
+        val system = mutableClassDefBy((classDefByOrNull { type -> type.methods.any { it.isSystemFont() } } ?: fail("font of the phone")).type).methods.first { it.isSystemFont() }
+        val weight = classDefBy(system.parameters()[1]).instanceFields.singleOrNull { it.type == "I" } ?: fail("weight of fonts")
+        system.addInstructionsWithLabels(
+            0,
+            """
+                iget v0, p1, $weight
+                invoke-static { p0, v0, p2 }, Lapp/m3e/extension/Fonts;->system(Ljava/lang/String;II)$typeface
+                move-result-object v0
+                if-eqz v0, :other
+                return-object v0
+            """,
+            ExternalLabel("other", system.getInstruction(0)),
         )
     }
 }

@@ -5,6 +5,7 @@ import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.Patch
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
+import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
@@ -56,6 +57,26 @@ internal val replayPatch: Patch = bytecodePatch {
             type.interfaces == listOf(modifier) && type.staticFields.singleOrNull()?.type == type.type && type.instanceFields.none()
         } ?: fail("empty modifier")
         val then = classDefBy(modifier).methods.single { it.parameters() == listOf(modifier) && it.returnType == modifier }.name
+
+        // Text on the two colored cards stays as white (or black) as Apple made it. The tone of other texts is harder to read there.
+        fun Method.isMarker() = AccessFlags.STATIC.isSet(accessFlags) && returnType == "Ljava/lang/String;" && parameters().size == 2 && code().any { it.call()?.name == "toHexString" }
+        val marker = classDefByOrNull { type -> type.type.startsWith("Lcom/apple/android/music/replayinapp/") && type.methods.any { it.isMarker() } } ?: fail("words on the cards of Replay")
+        val mark = mutableClassDefBy(marker.type).methods.first { it.isMarker() }
+        val markCall = mark.toString()
+        val cardTypes = mutableSetOf<String>()
+        fun Method.isOnCard() = code().any { it.call()?.toString() == markCall }
+        classDefForEach { type -> if (type.methods.any { it.isOnCard() }) cardTypes += type.type }
+        fun MutableMethod.keepWhite(at: Int) = (code()[at] as TwoRegisterInstruction).registerA.let { register ->
+            addInstructions(at + 1, "invoke-static/range { v$register .. v${register + 1} }, Lapp/m3e/extension/ComposeColors;->plain(J)J\nmove-result-wide v$register")
+        }
+        mark.keepWhite(mark.code().indexOfFirst { it.opcode == Opcode.IGET_WIDE })
+        cardTypes.forEach { type ->
+            mutableClassDefBy(type).methods.filter { it.isOnCard() }.forEach { text ->
+                // The color is read right before it is made see-through.
+                val faded = text.code().indices.firstOrNull { text.code()[it].call()?.let { call -> call.returnType == "J" && call.types() == listOf("J", "F") } == true } ?: fail("color on the cards of Replay")
+                text.keepWhite((faded downTo 0).first { text.code()[it].opcode == Opcode.IGET_WIDE })
+            }
+        }
 
         // What draws the items: item(modifier, index, list, layout, hasDivider, ...).
         fun Method.isItem() = parameters().let {

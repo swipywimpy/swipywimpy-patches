@@ -5,6 +5,7 @@ import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.Patch
 import app.morphe.patcher.patch.bytecodePatch
 import com.android.tools.smali.dexlib2.iface.Method
+import app.morphe.patcher.patch.ResourcePatchContext
 import app.morphe.patcher.patch.resourcePatch
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.ClassDef
@@ -37,8 +38,29 @@ private val BUTTONS = listOf(
     "stroke_subscribe_button_background", "subscribe_button_background",
 )
 
-private val buttonLayoutPatch: Patch = resourcePatch {
+/** Writes a background that is drawn by the extension. */
+private fun ResourcePatchContext.writeButton(name: String, fill: String, content: String?, stroke: String? = null, more: Array<Pair<String, String>> = emptyArray()) {
+    val attributes = listOf("color" to fill, "colorForeground" to content, "strokeColor" to stroke) + more
+    get("res/drawable/$name.xml", false).writeText(
+        "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n" +
+            "<drawable xmlns:android=\"http://schemas.android.com/apk/res/android\" class=\"app.m3e.extension.ButtonShape\"" +
+            attributes.filter { it.second != null }.joinToString("") { (key, value) -> "\n    android:$key=\"$value\"" } + " />\n",
+    )
+}
+
+/** The plain buttons of Material. Dialogs and menus have them as well, also if the other buttons are turned off. */
+internal val buttonShapesPatch: Patch = resourcePatch {
     dependsOn(colorRolesPatch)
+
+    executeIfNeeded({ buttonShapesPatch }) {
+        writeButton("m3e_button_filled", FILLED, ON_FILLED)
+        writeButton("m3e_button_tonal", TONAL, ON_TONAL)
+        writeButton("m3e_button_text", "@android:color/transparent", FILLED)
+    }
+}
+
+private val buttonLayoutPatch: Patch = resourcePatch {
+    dependsOn(buttonShapesPatch)
 
     executeIfNeeded({ buttonLayoutPatch }) {
         document("res/values/colors.xml").use {
@@ -53,16 +75,6 @@ private val buttonLayoutPatch: Patch = resourcePatch {
         }
         document("res/values/dimens.xml").use {
             it.setValues("dimen", mapOf("minimum_button_height" to "56.0dp", "buttona_height" to "56.0dp", "button_a_height" to "56.0dp"))
-        }
-
-        /** Writes a background that is drawn by the extension. */
-        fun writeButton(name: String, fill: String, content: String?, stroke: String? = null, more: Array<Pair<String, String>> = emptyArray()) {
-            val attributes = listOf("color" to fill, "colorForeground" to content, "strokeColor" to stroke) + more
-            get("res/drawable/$name.xml", false).writeText(
-                "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n" +
-                    "<drawable xmlns:android=\"http://schemas.android.com/apk/res/android\" class=\"app.m3e.extension.ButtonShape\"" +
-                    attributes.filter { it.second != null }.joinToString("") { (key, value) -> "\n    android:$key=\"$value\"" } + " />\n",
-            )
         }
 
         /** Writes a color that depends on the state, or returns the color itself if there is only one. */
@@ -120,9 +132,6 @@ private val buttonLayoutPatch: Patch = resourcePatch {
             )
         }
 
-        writeButton("m3e_button_filled", FILLED, ON_FILLED)
-        writeButton("m3e_button_tonal", TONAL, ON_TONAL)
-        writeButton("m3e_button_text", "@android:color/transparent", FILLED)
         // Small round buttons that were not buttons for the app, but plain circles.
         writeButton("artwork_background_circle", TONAL, ON_TONAL)
         writeButton("bg_page_header_download_state_action_button", TONAL, ON_TONAL)

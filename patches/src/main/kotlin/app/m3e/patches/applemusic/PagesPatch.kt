@@ -130,6 +130,7 @@ internal val pageLayoutPatch: Patch = resourcePatch {
                 }
             }
             listOf("FuseLoader", "AppLoader", "FullPlayerLoader", "PlayButtonLoader").forEach { style(it, "android:indeterminateDrawable" to "@drawable/m3e_loading") }
+            style("FuseLoader", "android:indeterminateTint" to "@color/m3e_primary")
             // What the app does not color itself, such as the cursor, check boxes and choices.
             style("AppTheme", "colorAccent" to "@color/m3e_primary", "colorControlActivated" to "@color/m3e_primary", "colorControlNormal" to "@color/m3e_on_surface_variant")
             val tab = styles.elements("style").first { it.getAttribute("name") == "SlidingTabTitle" }
@@ -269,22 +270,33 @@ internal val pageColorsPatch: Patch = bytecodePatch {
         } ?: fail("page colors")
         if (create.parameters().size != names.size) fail("names of the page colors")
 
-        fun set(name: String, function: String) {
+        /** Lets a function change a color. It can get the one before that as well. */
+        fun set(name: String, function: String, before: String? = null) {
             val at = names.indexOf(name).takeIf { it >= 0 } ?: fail("color $name")
+            if (before != null && names.getOrNull(at - 1) != before) fail("color $before")
             val register = 1 + 2 * at
             create.addInstructions(
                 create.implementation!!.instructions.indexOfFirst { it.opcode == Opcode.INVOKE_DIRECT } + 1,
                 """
-                    invoke-static/range { p$register .. p${register + 1} }, $COLORS->$function(J)J
+                    invoke-static/range { p${if (before == null) register else register - 2} .. p${register + 1} }, $COLORS->$function(${if (before == null) "" else "J"}J)J
                     move-result-wide p$register
                 """,
             )
         }
         set("systemBackground", "page")
         set("systemGroupedBackground", "page")
-        listOf("secondarySystemBackground", "tertiarySystemBackground", "secondarySystemGroupedBackground", "tertiarySystemGroupedBackground")
-            .forEach { set(it, "layer") }
-        // The thin line around pictures was made for smaller corners, which cut it off.
-        set("imageBorderStroke", "none")
+        listOf("secondarySystemBackground", "secondarySystemGroupedBackground", "tertiarySystemGroupedBackground").forEach { set(it, "layer") }
+        // The cards on the pages of a concert and of the people who made a song.
+        set("tertiarySystemBackground", "row")
+        // The thin line around pictures was made for smaller corners, which cut it off. The other ones are around things that
+        // Apple made to look like glass, and Material has none there.
+        listOf("imageBorderStroke", "appleMaterialStroke", "calendarBadgeStrokeColor").forEach { set(it, "none") }
+        listOf("separator", "opaqueSeparator", "systemDivider").forEach { set(it, "line") }
+        listOf("fill", "secondaryFill", "tertiaryFill", "quaternaryFill").forEach { set(it, "tint") }
+        set("label", "text")
+        set("secondaryLabel", "secondText", before = "label")
+        set("tertiaryLabel", "hint")
+        listOf("systemGray", "systemGray2", "systemGray3", "systemGray4", "systemGray5", "systemGray6").forEach { set(it, "gray") }
+        set("searchLandingUpsellCardBgColor", "layer")
     }
 }

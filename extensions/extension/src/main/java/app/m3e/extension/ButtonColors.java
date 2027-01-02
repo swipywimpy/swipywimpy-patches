@@ -33,7 +33,8 @@ public final class ButtonColors {
     }
 
     public static long content(long container, long content) {
-        return isFilled(container) ? M3E.composeColor("m3e_on_primary")
+        return container != 0 && container == M3E.composeColor("m3e_error") ? M3E.composeColor("m3e_on_error")
+                : isFilled(container) ? M3E.composeColor("m3e_on_primary")
                 : isGray(container) ? M3E.composeColor("m3e_on_secondary_container") : content;
     }
 

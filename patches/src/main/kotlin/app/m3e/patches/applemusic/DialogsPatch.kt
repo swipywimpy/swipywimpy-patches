@@ -9,7 +9,7 @@ private const val ALERT = "AppTheme.Overlay.MaterialComponents.MaterialAlertDial
 
 /** The alerts of the app as Material dialogs, with the layout from Google's library that is already in the app. */
 internal val dialogsPatch: Patch = resourcePatch {
-    dependsOn(colorRolesPatch)
+    dependsOn(buttonShapesPatch)
 
     executeIfNeeded({ dialogsPatch }) {
         // Dialogs have a space of 16dp around them.

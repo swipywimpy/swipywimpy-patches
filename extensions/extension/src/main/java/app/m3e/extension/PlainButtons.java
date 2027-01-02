@@ -29,6 +29,31 @@ public final class PlainButtons {
     private PlainButtons() {
     }
 
+    /**
+     * A button on a sheet has no glass: what the app blurs there is the page below the sheet. Compose tells its functions with a number
+     * what has changed, keeps that for when it makes them again, and does not use this bit of it.
+     */
+    private static final int SOLID = 1 << 30;
+    private static boolean solid, solidInside;
+
+    /** The number for a button on a sheet. */
+    public static int solid(int flags) {
+        return flags | SOLID;
+    }
+
+    /** The function for a button with a picture calls the one for any round button, which needs to know this as well. */
+    public static void outside(int flags) {
+        solidInside = (flags & SOLID) != 0;
+    }
+
+    public static int inside(int flags) {
+        return solidInside ? flags | SOLID : flags;
+    }
+
+    public static void look(int flags) {
+        solid = (flags & SOLID) != 0;
+    }
+
     public static void begin(Object view) {
         blurred = false;
         if (screen.get() != view) screen = new WeakReference<>(view);
@@ -108,12 +133,12 @@ public final class PlainButtons {
     }
 
     public static Object target(Object target) {
-        blurred = hasActivity && target != null;
+        blurred = hasActivity && target != null && !solid;
         return target;
     }
 
     public static Object haze(Object haze) {
-        blurred |= haze != null;
+        blurred |= haze != null && !solid;
         return haze;
     }
 
