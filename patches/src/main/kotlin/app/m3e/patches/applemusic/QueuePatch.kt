@@ -11,7 +11,6 @@ import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod.Companion.toMuta
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.Method
-import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
@@ -20,7 +19,6 @@ import com.android.tools.smali.dexlib2.immutable.ImmutableMethodImplementation
 
 private const val VIEW_MODEL = "Lcom/apple/android/music/player/queuefa/NewPlayerQueueViewModel;"
 private const val QUEUE_PAGE = "Lcom/apple/android/music/player/fragment/NewPlayerQueueViewFragment;"
-private const val DRAWABLES = "Landroid/graphics/drawable/"
 
 /** The songs in the queue and the history of the player, as groups of cards. Their colors come from RowBackground. */
 private val queueRowsPatch: Patch = resourcePatch {
@@ -92,22 +90,10 @@ internal val queuePatch: Patch = bytecodePatch {
     extendWith("extensions/extension.mpe")
 
     executeIfNeeded({ queuePatch }) {
-        // The drawing beside a song that is swiped away: first a color, and then a bin on it.
-        fun Method.draws() = implementation?.instructions?.toList().orEmpty().mapIndexedNotNull { index, instruction ->
-            val call = (instruction as? ReferenceInstruction)?.reference as? MethodReference
-            index.takeIf { call?.name == "draw" && call.definingClass.startsWith(DRAWABLES) }
-        }
-        fun Method.isSwipe() = parameterTypes.size == 7 && parameterTypes[0].toString() == "Landroid/graphics/Canvas;" && draws().size == 2
+        // The drawing beside a song that is swiped away.
         val type = classDefByOrNull { type -> type.fields.any { it.type == VIEW_MODEL } && type.methods.any { it.isSwipe() } }
             ?: fail("swiping songs of the queue away")
-        val swipe = mutableClassDefBy(type).methods.first { it.isSwipe() }
-        swipe.draws().zip(listOf("drawCard(${DRAWABLES}ColorDrawable;", "drawIcon(${DRAWABLES}Drawable;")).forEach { (index, draw) ->
-            val call = swipe.implementation!!.instructions.toList()[index] as FiveRegisterInstruction
-            swipe.replaceInstruction(
-                index,
-                "invoke-static { v${call.registerC}, v${call.registerD} }, Lapp/m3e/extension/QueueDelete;->${draw}Landroid/graphics/Canvas;)V",
-            )
-        }
+        mutableClassDefBy(type).methods.first { it.isSwipe() }.drawSwipe()
 
         // The page listens for songs that are added to or removed from its list.
         fun Method.isChange() = returnType == "V" && parameterTypes.map { it.toString() } == listOf("I", "I")

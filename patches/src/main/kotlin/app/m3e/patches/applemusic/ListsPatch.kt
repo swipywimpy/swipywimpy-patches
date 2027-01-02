@@ -261,7 +261,7 @@ internal val rowLayoutPatch: Patch = resourcePatch {
 }
 
 internal val listsPatch: Patch = bytecodePatch {
-    dependsOn(rowLayoutPatch, gridRowsPatch, libraryRowsPatch, pinsCardPatch, coverCardsPatch, linkRowsPatch, titlesPatch, starPatch, listEdgePatch, albumPagePatch, replayPatch, glowPatch, homeRowsPatch, roomGridPatch, searchPatch, queuePatch)
+    dependsOn(swipePatch, rowLayoutPatch, gridRowsPatch, libraryRowsPatch, pinsCardPatch, coverCardsPatch, linkRowsPatch, titlesPatch, starPatch, listEdgePatch, albumPagePatch, replayPatch, glowPatch, homeRowsPatch, roomGridPatch, searchPatch, queuePatch)
     extendWith("extensions/extension.mpe")
 
     // Album pages are made with Jetpack Compose, so their rows are changed in the function that draws them. Names are
